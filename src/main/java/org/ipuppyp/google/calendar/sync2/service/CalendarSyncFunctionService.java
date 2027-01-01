@@ -42,7 +42,8 @@ public class CalendarSyncFunctionService {
             dataStoreDir = "/root/tokens";
             credentials = storeDir + "/google-calendar-synch-credentials.json";
             // original StoredCredential must be copied into a writable file
-            log.info("Directory created: " + new File(dataStoreDir).mkdir());
+            boolean mkdirResult = new File(dataStoreDir).mkdir();
+            log.info("Directory created: {}", mkdirResult);
             Path oldPath = Path.of(storeDir + "/tokens/StoredCredential");
             Path newPath = Path.of(dataStoreDir + "/StoredCredential");
             Files.copy(oldPath, newPath, REPLACE_EXISTING);

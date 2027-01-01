@@ -5,8 +5,8 @@ import com.google.api.client.extensions.java6.auth.oauth2.AuthorizationCodeInsta
 import com.google.api.client.extensions.jetty.auth.oauth2.LocalServerReceiver;
 import com.google.api.client.googleapis.auth.oauth2.GoogleAuthorizationCodeFlow;
 import com.google.api.client.googleapis.auth.oauth2.GoogleClientSecrets;
-import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
 import com.google.api.client.http.HttpTransport;
+import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.JsonFactory;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.client.util.DateTime;
@@ -22,7 +22,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.security.GeneralSecurityException;
 import java.util.*;
 
 @Slf4j
@@ -42,12 +41,12 @@ public class CalendarCrudService {
 	private void init(String applicationName, String credentials, String dataStoreDir) {
 		HttpTransport httpTransport;
 		try {
-			httpTransport = GoogleNetHttpTransport.newTrustedTransport();
+			httpTransport = new NetHttpTransport();
 			Credential credential = authorize(credentials, httpTransport, dataStoreDir);
 
 			client = new com.google.api.services.calendar.Calendar.Builder(httpTransport, JSON_FACTORY, credential)
 					.setApplicationName(applicationName).build();
-		} catch (GeneralSecurityException | IOException e) {
+		} catch (IOException e) {
 			throw new ApiCallException(e);
 		}
 
