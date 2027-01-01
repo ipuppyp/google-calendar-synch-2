@@ -7,7 +7,6 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.ipuppyp.google.calendar.sync2.model.SyncRequest;
 
-import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFileAttributeView;
@@ -39,16 +38,14 @@ public class CalendarSyncFunctionService {
             credentials = storeDir + "/google-calendar-synch-credentials.json";
         } else {
             String storeDir = "/secrets";
-            dataStoreDir = "/root/tokens";
+            dataStoreDir = Path.of(System.getProperty("java.io.tmpdir"), "google-calendar-synch.tokens", "tokens").toString();
             credentials = storeDir + "/google-calendar-synch-credentials.json";
-            // original StoredCredential must be copied into a writable file
-            boolean mkdirResult = new File(dataStoreDir).mkdir();
-            log.info("Directory created: {}", mkdirResult);
+            Files.createDirectories(Path.of(dataStoreDir));
             Path oldPath = Path.of(storeDir + "/tokens/StoredCredential");
             Path newPath = Path.of(dataStoreDir + "/StoredCredential");
             Files.copy(oldPath, newPath, REPLACE_EXISTING);
             Files.getFileAttributeView(newPath, PosixFileAttributeView.class)
-                    .setPermissions(fromString("rw-rw-r--"));
+                    .setPermissions(fromString("rw-------"));
         }
         calendarCrudService = new CalendarCrudService(APPLICATION_NAME, credentials, dataStoreDir);
     }
